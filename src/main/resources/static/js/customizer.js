@@ -104,7 +104,15 @@
     const presetBox = $('presetOpts');
     presets.forEach(function (p) {
       const b = button(p.name, '', function () {
-        run(async function () { apply(await api('POST', '/api/session/' + sid + '/preset/' + p.id)); });
+        run(async function () {
+          if (staticMode) {
+            staticUndo.push(Object.assign({}, staticCfg));
+            staticCfg = Object.assign({}, p.config, { vehicleId: staticCfg.vehicleId });
+            apply(staticState());
+          } else {
+            apply(await api('POST', '/api/session/' + sid + '/preset/' + p.id));
+          }
+        });
       });
       b.dataset.id = p.id;
       b.title = p.description;
@@ -162,11 +170,27 @@
     });
 
     $('btnUndo').addEventListener('click', function () {
-      run(async function () { apply(await api('POST', '/api/session/' + sid + '/undo')); });
+      run(async function () {
+        if (staticMode) {
+          if (staticUndo.length) { staticCfg = staticUndo.pop(); apply(staticState()); }
+        } else {
+          apply(await api('POST', '/api/session/' + sid + '/undo'));
+        }
+      });
     });
     $('btnReset').addEventListener('click', function () {
       run(async function () {
-        apply(await api('POST', '/api/session/' + sid + '/reset'));
+        if (staticMode) {
+          staticUndo.push(Object.assign({}, staticCfg));
+          staticCfg = {
+            vehicleId: 'mercedes-amg-gt', paintId: 'cyber-silver', wheelId: 'aero-blade',
+            driveMode: 'SPORT', carbonSplitter: false, activeRearWing: false,
+            underglow: false, cabinAmbient: false, lighting: 'cyan'
+          };
+          apply(staticState());
+        } else {
+          apply(await api('POST', '/api/session/' + sid + '/reset'));
+        }
         C.toast('Build reset to showroom default');
       });
     });
@@ -177,6 +201,14 @@
 
   function change(option, value) {
     run(async function () {
+      if (staticMode) {
+        staticUndo.push(Object.assign({}, staticCfg));
+        const map = { vehicle: 'vehicleId', paint: 'paintId', wheel: 'wheelId', driveMode: 'driveMode', lighting: 'lighting' };
+        if (map[option]) staticCfg[map[option]] = value;
+        else staticCfg[option] = value === 'true';
+        apply(staticState());
+        return;
+      }
       apply(await api('POST', '/api/session/' + sid + '/change', { option: option, value: value }));
     });
   }
@@ -400,24 +432,109 @@
     });
   }
 
+  /* ---------- static fallback for GitHub Pages (when Java backend is not running) ---------- */
+  const STATIC_CATALOG = {
+    vehicles: [
+      { id: 'mercedes-amg-gt', brand: 'Mercedes-Benz', name: 'Mercedes-AMG GT 63', tagline: 'Indian-Spec RHD V8 Biturbo Performance Coupe', bodyStyle: 'coupe', grilleStyle: 'star', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 30000000, formattedBasePrice: '\u20B93,00,00,000', batteryKwh: 6.1, motorKw: 430, topSpeedKmh: 315, driveTrain: '4.0L V8 Biturbo 4MATIC+ (RHD)', accel: 3.2, range: 490, df: 45 },
+      { id: 'audi-rs-etron', brand: 'Audi', name: 'Audi RS e-tron GT', tagline: 'Indian-Spec RHD Quattro Electric Grand Tourer', bodyStyle: 'sedan', grilleStyle: 'audi', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 19500000, formattedBasePrice: '\u20B91,95,00,000', batteryKwh: 93.4, motorKw: 475, topSpeedKmh: 250, driveTrain: '93.4 kWh Quattro Dual-Motor (RHD)', accel: 3.3, range: 480, df: 44 },
+      { id: 'tata-safari', brand: 'Tata', name: 'Tata Safari Accomplished+', tagline: 'Indian-Spec RHD Flagship Kryotec 7-Seater SUV', bodyStyle: 'suv', grilleStyle: 'tata', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 2734000, formattedBasePrice: '\u20B927,34,000', batteryKwh: 0, motorKw: 125, topSpeedKmh: 185, driveTrain: '2.0L Kryotec Turbo Diesel 6AT (RHD)', accel: 9.8, range: 760, df: 18 },
+      { id: 'tata-harrier-ev', brand: 'Tata', name: 'Tata Harrier.ev QWD', tagline: 'Indian-Spec RHD Dual-Motor AWD Electric SUV', bodyStyle: 'suv', grilleStyle: 'tata', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 2899000, formattedBasePrice: '\u20B928,99,000', batteryKwh: 75, motorKw: 235, topSpeedKmh: 180, driveTrain: '75 kWh Quad-Wheel-Drive Dual-Motor EV (RHD)', accel: 6.3, range: 622, df: 22 },
+      { id: 'tata-curvv-ev', brand: 'Tata', name: 'Tata Curvv.ev Empowered+', tagline: 'Indian-Spec RHD Indigenous Coupe SUV EV', bodyStyle: 'suv', grilleStyle: 'tata', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 2199000, formattedBasePrice: '\u20B921,99,000', batteryKwh: 55, motorKw: 123, topSpeedKmh: 160, driveTrain: '55 kWh Permanent Magnet FWD (RHD)', accel: 8.6, range: 585, df: 20 },
+      { id: 'kia-ev6-gt', brand: 'Kia', name: 'Kia EV6 GT Line', tagline: 'Indian-Spec RHD All-Electric Performance Crossover', bodyStyle: 'suv', grilleStyle: 'kia', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 6595000, formattedBasePrice: '\u20B965,95,000', batteryKwh: 77.4, motorKw: 239, topSpeedKmh: 192, driveTrain: '77.4 kWh Dual-Motor AWD EV (RHD)', accel: 5.2, range: 708, df: 28 },
+      { id: 'hyundai-ioniq5', brand: 'Hyundai', name: 'Hyundai Ioniq 5', tagline: 'Indian-Spec RHD 800V Electric Crossover', bodyStyle: 'hatchback', grilleStyle: 'hyundai', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 4605000, formattedBasePrice: '\u20B946,05,000', batteryKwh: 72.6, motorKw: 160, topSpeedKmh: 185, driveTrain: '72.6 kWh RWD Electric (RHD)', accel: 7.6, range: 631, df: 22 },
+      { id: 'mg-cyberster', brand: 'MG', name: 'MG Cyberster', tagline: 'Indian-Spec RHD All-Electric Scissor-Door Roadster', bodyStyle: 'supercar', grilleStyle: 'mg', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 7499000, formattedBasePrice: '\u20B974,99,000', batteryKwh: 77, motorKw: 375, topSpeedKmh: 200, driveTrain: '77 kWh Dual-Motor AWD EV (RHD)', accel: 3.2, range: 580, df: 40 },
+      { id: 'maruti-swift', brand: 'Maruti Suzuki', name: 'Maruti Suzuki Swift ZXi+', tagline: 'Indian-Spec RHD City Sport Hatchback', bodyStyle: 'hatchback', grilleStyle: 'suzuki', driveSide: 'Right-Hand Drive (Indian Spec)', basePrice: 964000, formattedBasePrice: '\u20B99,64,000', batteryKwh: 0, motorKw: 60, topSpeedKmh: 165, driveTrain: '1.2L Z-Series DualJet FWD (RHD)', accel: 11.2, range: 780, df: 12 }
+    ],
+    paints: [
+      { id: 'obsidian-matte', name: 'Obsidian Matte', hex: '#16171b', finish: 'matte', price: 0 },
+      { id: 'cyber-silver', name: 'Cyber Silver Metallic', hex: '#b9c2cf', finish: 'metallic', price: 85000 },
+      { id: 'electric-crimson', name: 'Electric Crimson', hex: '#d3102f', finish: 'gloss', price: 120000 },
+      { id: 'neon-cobalt', name: 'Neon Cobalt', hex: '#1f4dff', finish: 'metallic', price: 120000 },
+      { id: 'pearl-white', name: 'Pearl White', hex: '#f1f1ec', finish: 'pearl', price: 95000 },
+      { id: 'solar-gold', name: 'Solar Gold', hex: '#d9a42a', finish: 'metallic', price: 150000 }
+    ],
+    wheels: [
+      { id: 'aero-blade', name: 'Aero Blade', description: 'Standard alloy with blade-style spokes', price: 0, rangeFactor: 1.0, downforcePoints: 2, accelDeltaSeconds: 0 },
+      { id: 'forged-split-spoke', name: 'Forged Split-Spoke', description: 'Lightweight forged alloy, twin-spoke pattern', price: 185000, rangeFactor: 0.99, downforcePoints: 1, accelDeltaSeconds: -0.05 },
+      { id: 'track-carbon', name: 'Track Carbon', description: 'Carbon-fibre barrel, lowest unsprung weight', price: 340000, rangeFactor: 1.02, downforcePoints: 4, accelDeltaSeconds: -0.1 }
+    ],
+    driveModes: [
+      { id: 'ECO', label: 'Eco', description: 'Smooth throttle, maximised range' },
+      { id: 'SPORT', label: 'Sport', description: 'Balanced response and agile handling' },
+      { id: 'TRACK', label: 'Track', description: 'Maximum power and active aero' }
+    ],
+    lightingColours: ['cyan', 'magenta', 'amber', 'off'],
+    featurePrices: { carbonSplitter: 95000, activeRearWing: 145000, underglow: 45000, cabinAmbient: 35000 }
+  };
+
+  let staticMode = false;
+  const staticUndo = [];
+  let staticCfg = {
+    vehicleId: 'mercedes-amg-gt', paintId: 'cyber-silver', wheelId: 'aero-blade',
+    driveMode: 'SPORT', carbonSplitter: false, activeRearWing: false,
+    underglow: false, cabinAmbient: false, lighting: 'cyan'
+  };
+
+  function staticQuote(cfg) {
+    const v = STATIC_CATALOG.vehicles.find(function (x) { return x.id === cfg.vehicleId; }) || STATIC_CATALOG.vehicles[0];
+    const p = STATIC_CATALOG.paints.find(function (x) { return x.id === cfg.paintId; }) || STATIC_CATALOG.paints[0];
+    const w = STATIC_CATALOG.wheels.find(function (x) { return x.id === cfg.wheelId; }) || STATIC_CATALOG.wheels[0];
+    const fp = STATIC_CATALOG.featurePrices;
+    const total = v.basePrice + p.price + w.price
+      + (cfg.carbonSplitter ? fp.carbonSplitter : 0)
+      + (cfg.activeRearWing ? fp.activeRearWing : 0)
+      + (cfg.underglow ? fp.underglow : 0)
+      + (cfg.cabinAmbient ? fp.cabinAmbient : 0);
+    const mf = cfg.driveMode === 'ECO' ? 1.15 : cfg.driveMode === 'TRACK' ? 0.9 : 1.0;
+    const rf = cfg.driveMode === 'ECO' ? 1.12 : cfg.driveMode === 'TRACK' ? 0.85 : 1.0;
+    const dfm = cfg.driveMode === 'ECO' ? 0 : cfg.driveMode === 'TRACK' ? 20 : 8;
+    const accel = Math.max(2.2, Math.round((v.accel * mf + w.accelDeltaSeconds) * 10) / 10);
+    const range = Math.round(v.range * rf * w.rangeFactor);
+    const df = Math.min(100, v.df + w.downforcePoints + dfm + (cfg.carbonSplitter ? 12 : 0) + (cfg.activeRearWing ? 22 : 0));
+    return {
+      totalPrice: total, formattedPrice: inr(total), acceleration0to100: accel, rangeKm: range,
+      downforceRating: df, driveModeLabel: cfg.driveMode.charAt(0) + cfg.driveMode.slice(1).toLowerCase(),
+      disclaimer: 'Static GitHub Pages demo (illustrative simulated values).'
+    };
+  }
+
+  function staticState() {
+    return { sessionId: sid, config: Object.assign({}, staticCfg), quote: staticQuote(staticCfg), undoDepth: staticUndo.length };
+  }
+
   /* ---------- start ---------- */
   C.init = async function () {
     sid = sessionId();
-    const loaded = await Promise.all([
-      api('GET', '/api/options'), api('GET', '/api/vehicle'),
-      api('GET', '/api/presets'), api('GET', '/api/session/' + sid)]);
-    options = loaded[0]; vehicle = loaded[1]; presets = loaded[2];
-    C.options = options; C.vehicle = vehicle;
-
-    $('carName').textContent = vehicle.name;
-    $('carTagline').textContent = vehicle.tagline;
-    $('specBattery').textContent = vehicle.batteryKwh + ' kWh';
-    $('specMotor').textContent = vehicle.motorKw + ' kW';
-    $('specSpeed').textContent = vehicle.topSpeedKmh + ' km/h';
-
-    Showroom.setCatalog(options);
-    buildControls();
-    apply(loaded[3]);
-    refreshSaved();
+    try {
+      const loaded = await Promise.all([
+        api('GET', '/api/options'), api('GET', '/api/vehicle'),
+        api('GET', '/api/presets'), api('GET', '/api/session/' + sid)]);
+      options = loaded[0]; vehicle = loaded[1]; presets = loaded[2];
+      C.options = options; C.vehicle = vehicle;
+      $('carName').textContent = vehicle.name;
+      $('carTagline').textContent = vehicle.tagline;
+      $('specBattery').textContent = vehicle.batteryKwh + ' kWh';
+      $('specMotor').textContent = vehicle.motorKw + ' kW';
+      $('specSpeed').textContent = vehicle.topSpeedKmh + ' km/h';
+      Showroom.setCatalog(options);
+      buildControls();
+      apply(loaded[3]);
+      refreshSaved();
+    } catch (_) {
+      staticMode = true;
+      options = STATIC_CATALOG;
+      vehicle = STATIC_CATALOG.vehicles[0];
+      presets = [
+        { id: 'base-commuter', name: 'Base Commuter', description: 'Eco mode, standard alloys, basic paint', config: { paintId: 'obsidian-matte', wheelId: 'aero-blade', driveMode: 'ECO', carbonSplitter: false, activeRearWing: false, underglow: false, cabinAmbient: false, lighting: 'cyan' } },
+        { id: 'street-performance', name: 'Street Performance', description: 'Sport mode, forged wheels, active rear wing', config: { paintId: 'electric-crimson', wheelId: 'forged-split-spoke', driveMode: 'SPORT', carbonSplitter: false, activeRearWing: true, underglow: false, cabinAmbient: false, lighting: 'cyan' } },
+        { id: 'track-edition', name: 'Track Edition', description: 'Track mode, carbon wheels, full aero, cyan underglow', config: { paintId: 'neon-cobalt', wheelId: 'track-carbon', driveMode: 'TRACK', carbonSplitter: true, activeRearWing: true, underglow: true, cabinAmbient: false, lighting: 'cyan' } }
+      ];
+      C.options = options; C.vehicle = vehicle;
+      Showroom.setCatalog(options);
+      buildControls();
+      apply(staticState());
+      const st = $('apiStatus');
+      if (st) { st.textContent = 'Static Demo (GitHub Pages)'; st.className = 'status ok'; }
+    }
   };
 })();
