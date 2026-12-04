@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian RHD Smart Car Showroom</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-vr">
+<video id="arVideo" autoplay playsinline muted hidden></video>
+<div id="arDemo" hidden></div>
+<div id="stage" aria-label="3D car showroom"></div>
+<div id="modelLoader" class="model-loader" hidden>Loading 3D model...</div>
+<div id="photoStage" class="photo-stage" hidden aria-label="Real car exterior and interior photos">
+  <div class="photo-stage-inner">
+    <figure class="photo-card">
+      <img id="realExtImg" alt="Real exterior photo" loading="eager">
+      <figcaption>Exterior — <span id="realExtCaption"></span></figcaption>
+    </figure>
+    <figure class="photo-card">
+      <img id="realIntImg" alt="Real interior photo" loading="eager">
+      <figcaption>Interior (Cabin) — <span id="realIntCaption"></span></figcaption>
+    </figure>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <div>
+      <h1 id="carName">Mercedes-AMG GT 63 <span class="rhd-pill">IND RHD</span></h1>
+      <p id="carTagline">Loading Indian-spec RHD vehicle data from the Java backend</p>
+    </div>
+  </div>
+  <div class="mode-switch" role="group" aria-label="Application mode">
+    <button class="btn is-on" id="modeVr" aria-pressed="true">VR showroom</button>
+    <button class="btn" id="modeAr" aria-pressed="false">AR camera</button>
+    <button class="btn" id="modePhotos" aria-pressed="false">Real photos</button>
+  </div>
+  <div class="status" id="apiStatus" role="status">Connecting</div>
+</header>
+
+<div class="ar-hud" id="arHud" hidden>
+  <p class="ar-hud-price" id="hudPrice">--</p>
+  <p class="ar-hud-specs" id="hudSpecs">--</p>
+</div>
+
+<aside class="panel spec-panel" aria-live="polite">
+  <p class="panel-title">Ex-showroom price</p>
+  <p class="price" id="price">--</p>
+  <dl class="specs">
+    <div><dt>0 to 100 km/h</dt><dd id="specAccel">--</dd></div>
+    <div><dt>Estimated range</dt><dd id="specRange">--</dd></div>
+    <div><dt>Downforce rating</dt><dd id="specDown">--</dd></div>
+    <div><dt>Drive mode</dt><dd id="specMode">--</dd></div>
+    <div><dt>Steering</dt><dd id="specRhd">RHD (India)</dd></div>
+    <div><dt>Battery / Hybrid</dt><dd id="specBattery">--</dd></div>
+    <div><dt>Power output</dt><dd id="specMotor">--</dd></div>
+    <div><dt>Top speed</dt><dd id="specSpeed">--</dd></div>
+  </dl>
+  <div class="action-row">
+    <button class="btn" id="btnUndo" disabled>Undo</button>
+    <button class="btn" id="btnReset">Reset</button>
+    <button class="btn" id="btnSave">Save build</button>
+    <button class="btn" id="btnCompare">Compare vs base</button>
+    <button class="btn btn-wide" id="btnPdf">Export PDF spec sheet</button>
+  </div>
+  <p class="fineprint" id="disclaimer">Illustrative simulated values, not manufacturer-certified specifications.</p>
+</aside>
+
+<aside class="panel custom-panel" id="customPanel" aria-label="Customisation">
+  <section>
+    <p class="panel-title">Indian RHD car model (9 models)</p>
+    <div class="model-picker">
+      <select id="vehicleSelect" class="model-select" aria-label="Select Indian-Spec RHD Car Model"></select>
+      <p class="opt-note" id="vehicleMeta">Right-Hand Drive (Indian Spec)</p>
+      <div class="mini-photos">
+        <button class="mini-photo-btn" id="thumbExtBtn" type="button" title="View real exterior photo">
+          <img id="thumbExtImg" alt="Exterior preview">
+          <span>Exterior</span>
+        </button>
+        <button class="mini-photo-btn" id="thumbIntBtn" type="button" title="View real interior photo">
+          <img id="thumbIntImg" alt="Interior preview">
+          <span>Interior</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <p class="panel-title">Preset builds</p>
+    <div class="opt-row" id="presetOpts"></div>
+  </section>
+  <section>
+    <p class="panel-title">Body paint</p>
+    <div class="swatches" id="paintOpts"></div>
+    <p class="opt-note" id="paintName"></p>
+  </section>
+  <section>
+    <p class="panel-title">Wheel design</p>
+    <div class="opt-col" id="wheelOpts"></div>
+  </section>
+  <section>
+    <p class="panel-title">Drive mode</p>
+    <div class="opt-row" id="modeOpts"></div>
+  </section>
+  <section>
+    <p class="panel-title">Features</p>
+    <div class="opt-col" id="featureOpts"></div>
+  </section>
+  <section>
+    <p class="panel-title">Lighting colour</p>
+    <div class="opt-row" id="lightOpts"></div>
+    <p class="opt-note" id="lightNote" hidden></p>
+  </section>
+  <section>
+    <p class="panel-title">Saved builds</p>
+    <div class="opt-col" id="savedList"><p class="opt-note">Nothing saved yet.</p></div>
+  </section>
+  <section>
+    <p class="panel-title">Recent changes</p>
+    <ol class="history" id="historyList"><li>No changes yet.</li></ol>
+  </section>
+</aside>
+
+<aside class="panel ar-controls" id="arControls" hidden>
+  <p class="panel-title">AR Surface Placement</p>
+  <div class="ar-btn-pair">
+    <button class="btn is-on" id="arLandBtn" type="button">Land Car</button>
+    <button class="btn" id="arScanBtn" type="button">Scan Surface</button>
+  </div>
+  <button class="btn btn-compact" id="arFlipCam" type="button">Camera: Rear / World</button>
+  <label class="slider">Rotate
+    <input type="range" id="arRotate" min="0" max="360" value="45">
+  </label>
+  <label class="slider">Size
+    <input type="range" id="arScale" min="40" max="160" value="100">
+  </label>
+  <label class="slider">Left / Right
+    <input type="range" id="arPosX" min="-150" max="150" value="0">
+  </label>
+  <label class="slider">Up / Down
+    <input type="range" id="arPosY" min="-100" max="100" value="0">
+  </label>
+  <label class="slider">Floor tilt
+    <input type="range" id="arTilt" min="5" max="45" value="16">
+  </label>
+  <div class="ar-btn-pair">
+    <button class="btn is-on" id="arGridBtn" type="button" aria-pressed="true">Grid: on</button>
+    <button class="btn is-on" id="arPlaceBtn" type="button" aria-pressed="true">Tap place: on</button>
+  </div>
+  <button class="btn btn-compact" id="arReset" type="button">Reset AR pose</button>
+  <button class="btn btn-compact" id="btnXrAr" type="button" hidden>Enter WebXR AR</button>
+  <p class="opt-note" id="arStatus">Point at a flat surface and tap to land the car.</p>
+</aside>
+
+<div class="hotspots" id="hotspots"></div>
+<aside class="panel hotspot-info" id="hotspotInfo" hidden>
+  <button class="close" id="hotspotClose" aria-label="Close">x</button>
+  <h2 id="hotspotTitle"></h2>
+  <p id="hotspotBody"></p>
+</aside>
+
+<nav class="toolbar" aria-label="View controls">
+  <div class="tool-group" role="group" aria-label="Camera views">
+    <button class="btn is-on" data-view="threeQuarter">3/4 view</button>
+    <button class="btn" data-view="wheel">Wheel close-up</button>
+    <button class="btn" data-view="rear">Rear aero</button>
+    <button class="btn" data-view="cockpit">Cockpit</button>
+  </div>
+  <div class="tool-group">
+    <button class="btn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+    <button class="btn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out">-</button>
+    <button class="btn" id="btnXray" aria-pressed="false">Blueprint: off</button>
+    <button class="btn is-on" id="btnRotate" aria-pressed="true">Auto rotate: on</button>
+    <button class="btn" id="btnTour" aria-pressed="false">Tour: off</button>
+    <button class="btn" id="btnBeams" aria-pressed="false">Beams: off</button>
+    <button class="btn" id="btnTheme">Studio: Cyber</button>
+    <button class="btn" id="btnWalkVr" aria-pressed="false">Walk VR: off</button>
+    <button class="btn" id="btnStereoVr" aria-pressed="false">Stereo VR: off</button>
+    <button class="btn" id="btnXr" hidden>Enter WebXR VR</button>
+  </div>
+</nav>
+
+<footer class="hint" id="hint">Drag to orbit. Scroll or +/- to zoom. Select a glowing marker for engineering notes.</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card panel">
+    <button class="close" id="modalClose" aria-label="Close">x</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/DRACOLoader.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="js/showroom3d.js"></script>
+<script src="js/customizer.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
