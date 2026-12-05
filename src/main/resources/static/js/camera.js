@@ -179,9 +179,9 @@
       $('arTilt').value = '16';
       Showroom.setArGrid(true);
       Showroom.setArPlacement(true);
-      Showroom.setArScanning(true);
-      setPressed($('arLandBtn'), false);
-      setPressed($('arScanBtn'), true);
+      Showroom.landCarAt(0, 0);
+      setPressed($('arLandBtn'), true);
+      setPressed($('arScanBtn'), false);
       setPressed($('arGridBtn'), true);
       $('arGridBtn').textContent = 'Grid: on';
       setPressed($('arPlaceBtn'), true);
