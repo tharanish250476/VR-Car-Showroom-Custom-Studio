@@ -129,10 +129,10 @@
       return;
     }
     try {
-      const facing = useFrontCam ? 'user' : { ideal: 'environment' };
+      const facing = useFrontCam ? 'user' : 'environment';
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+          video: { facingMode: facing }, audio: false
         });
       } catch (_) {
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
