@@ -1624,6 +1624,7 @@
     scene.background = ar ? null : new THREE.Color(th.bg);
     scene.fog = ar ? null : fog;
     renderer.setClearColor(0x000000, ar ? 0 : 1);
+    renderer.setClearAlpha(ar ? 0 : 1);
     if (hemiLight) hemiLight.intensity = ar ? 0.85 : th.hemi;
     if (keyLight) keyLight.intensity = ar ? 1.45 : th.key;
     if (ar) {

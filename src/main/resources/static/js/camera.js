@@ -130,17 +130,25 @@
     }
     try {
       const facing = useFrontCam ? 'user' : { ideal: 'environment' };
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
-      });
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+        });
+      } catch (_) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
       if (mode !== 'ar') { stopWebcam(); return; }
       const v = $('arVideo');
+      v.muted = true;
+      v.playsInline = true;
+      v.autoplay = true;
       v.classList.toggle('is-front', useFrontCam);
       v.srcObject = stream;
       v.hidden = false;
+      v.style.display = 'block';
       $('arDemo').hidden = true;
       await v.play().catch(function () { /* muted autoplay allowed */ });
-      $('arStatus').textContent = 'Show a flat surface, then tap on it to land the car.';
+      $('arStatus').textContent = 'Live camera active. Drag to rotate or tap to place car.';
     } catch (err) {
       console.warn('Webcam unavailable:', err);
       const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
