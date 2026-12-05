@@ -462,11 +462,18 @@ body.mode-photos #stage, body.mode-photos .toolbar, body.mode-photos .hotspots, 
   .hotspot-info { width: min(380px, calc(100vw - 570px)); }
 }
 @media (max-width: 900px) {
-  .photo-stage { inset: 72px 12px 34vh 12px; }
-  .custom-panel { top: auto; bottom: 132px; height: 28vh; left: 12px; right: 12px; width: auto; }
+  .topbar { padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+  .brand h1 { font-size: 0.96rem; }
+  .brand p, .topbar .status { display: none; }
+  .mode-switch .btn { padding: 6px 10px; font-size: 0.76rem; }
+  .photo-stage { inset: 64px 10px 30vh 10px; }
+  .custom-panel { top: auto; bottom: 56px; height: 22vh; left: 10px; right: 10px; width: auto; padding: 10px 12px; }
   .spec-panel { display: none; }
-  .ar-controls { top: 72px; left: 12px; width: 220px; }
-  .toolbar { bottom: 42px; max-width: calc(100vw - 24px); }
+  .ar-controls { top: 60px; left: 10px; width: 168px; padding: 10px; max-height: 44vh; }
+  .ar-hud { top: 60px; right: 10px; left: auto; transform: none; padding: 6px 10px; }
+  .ar-hud-price { font-size: 1.05rem; }
+  .ar-hud-specs { font-size: 0.68rem; }
+  .toolbar { bottom: 8px; left: 10px; right: 10px; transform: none; max-width: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
   .hint { display: none; }
   .hotspot-info { width: calc(100vw - 24px); }
 }
