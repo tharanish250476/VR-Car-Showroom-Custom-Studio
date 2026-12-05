@@ -376,6 +376,7 @@ body.stereo-vr::after {
 }
 body.stereo-vr .spec-panel, body.stereo-vr .custom-panel, body.stereo-vr .hotspots { opacity: 0.22; transition: opacity 0.2s; }
 body.stereo-vr .spec-panel:hover, body.stereo-vr .custom-panel:hover { opacity: 0.96; }
+body.mode-ar, body.mode-ar #stage, body.mode-ar #stage canvas { background: transparent !important; }
 body.mode-ar .custom-panel { top: 76px; bottom: 20px; }
 body.mode-photos #stage, body.mode-photos .toolbar, body.mode-photos .hotspots, body.mode-photos .hint { display: none; }
 
