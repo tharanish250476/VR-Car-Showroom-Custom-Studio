@@ -7,9 +7,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="mode-vr">
-<video id="arVideo" autoplay playsinline muted hidden></video>
-<div id="arDemo" hidden></div>
-<div id="stage" aria-label="3D car showroom"></div>
+<div id="stage" aria-label="3D VR car showroom"></div>
 <div id="modelLoader" class="model-loader" hidden>Loading 3D model...</div>
 <div id="photoStage" class="photo-stage" hidden aria-label="Real car exterior and interior photos">
   <div class="photo-stage-inner">
@@ -34,7 +32,6 @@
   </div>
   <div class="mode-switch" role="group" aria-label="Application mode">
     <button class="btn is-on" id="modeVr" aria-pressed="true">VR showroom</button>
-    <button class="btn" id="modeAr" aria-pressed="false">AR camera</button>
     <button class="btn" id="modePhotos" aria-pressed="false">Real photos</button>
   </div>
   <div class="status" id="apiStatus" role="status">Connecting</div>
@@ -177,6 +174,7 @@
     <button class="btn" id="btnTheme">Studio: Cyber</button>
     <button class="btn" id="btnWalkVr" aria-pressed="false">Walk VR: off</button>
     <button class="btn" id="btnStereoVr" aria-pressed="false">Stereo VR: off</button>
+    <button class="btn" id="btnGyroVr" aria-pressed="false">Gyro: off</button>
     <button class="btn" id="btnXr" hidden>Enter WebXR VR</button>
   </div>
 </nav>
