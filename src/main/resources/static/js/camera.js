@@ -142,11 +142,13 @@
       v.muted = true;
       v.playsInline = true;
       v.autoplay = true;
-      v.classList.toggle('is-front', useFrontCam);
-      v.srcObject = stream;
+      v.removeAttribute('hidden');
       v.hidden = false;
       v.style.display = 'block';
+      v.classList.toggle('is-front', useFrontCam);
+      v.srcObject = stream;
       $('arDemo').hidden = true;
+      v.onloadedmetadata = function () { v.play().catch(function () {}); };
       await v.play().catch(function () { /* muted autoplay allowed */ });
       $('arStatus').textContent = 'Live camera active. Drag to rotate or tap to place car.';
     } catch (err) {

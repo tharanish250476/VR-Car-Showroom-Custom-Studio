@@ -505,7 +505,9 @@
   /* ---------- start ---------- */
   C.init = async function () {
     sid = sessionId();
+    const isStaticHost = location.hostname.endsWith('github.io') || location.protocol === 'file:';
     try {
+      if (isStaticHost) throw new Error('static');
       const loaded = await Promise.all([
         api('GET', '/api/options'), api('GET', '/api/vehicle'),
         api('GET', '/api/presets'), api('GET', '/api/session/' + sid)]);

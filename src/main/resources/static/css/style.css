@@ -467,10 +467,11 @@ body.mode-photos #stage, body.mode-photos .toolbar, body.mode-photos .hotspots, 
   .brand p, .topbar .status { display: none; }
   .mode-switch .btn { padding: 6px 10px; font-size: 0.76rem; }
   .photo-stage { inset: 86px 10px 30vh 10px; }
-  body.mode-ar .custom-panel, .custom-panel { top: auto; bottom: 54px; height: 22vh; left: 10px; right: 10px; width: auto; padding: 10px 12px; }
+  .custom-panel { top: auto; bottom: 50px; height: 19vh; left: 8px; right: 8px; width: auto; padding: 8px 10px; }
+  body.mode-ar .custom-panel { top: auto; bottom: 50px; height: 19vh; left: 8px; right: 8px; width: auto; padding: 8px 10px; }
   .spec-panel { display: none; }
-  .ar-controls { top: 88px; left: 10px; width: 164px; padding: 10px; max-height: 40vh; }
-  .ar-hud { top: 88px; right: 10px; left: auto; transform: none; padding: 6px 10px; }
+  .ar-controls { top: 82px; left: 8px; width: 150px; padding: 8px; max-height: 38vh; font-size: 0.74rem; }
+  .ar-hud { top: 82px; right: 8px; left: auto; transform: none; padding: 5px 9px; }
   .ar-hud-price { font-size: 1.05rem; }
   .ar-hud-specs { font-size: 0.68rem; }
   .toolbar { bottom: 8px; left: 10px; right: 10px; transform: none; max-width: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
