@@ -89,6 +89,10 @@ public class CustomisationService {
         addPaint(new PaintOption("neon-cobalt", "Neon Cobalt", "#1f4dff", "metallic", 120_000));
         addPaint(new PaintOption("pearl-white", "Pearl White", "#f1f1ec", "pearl", 95_000));
         addPaint(new PaintOption("solar-gold", "Solar Gold", "#d9a42a", "metallic", 150_000));
+        addPaint(new PaintOption("british-green", "British Racing Green", "#0d3b26", "metallic", 135_000));
+        addPaint(new PaintOption("midnight-purple", "Midnight Purple", "#3b125e", "metallic", 145_000));
+        addPaint(new PaintOption("frozen-turquoise", "Frozen Turquoise", "#0ea5a4", "matte", 160_000));
+        addPaint(new PaintOption("nardo-grey", "Nardo Grey", "#7a808a", "gloss", 110_000));
 
         addWheel(new Wheel("aero-blade", "Aero Blade",
                 "Standard alloy with blade-style spokes", 0, 1.00, 2, 0.00));

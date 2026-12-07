@@ -11,7 +11,7 @@
   let glbRoot = null, cockpitRig = null;
   let spinNodes = [];
   let catalog = null;
-  let autoRotate = true, turnLock = false, tTurn = 0;
+  let autoRotate = true, turnLock = false, tTurn = 0, spinSpeed = 1;
   let xray = false, mode = 'vr', stereoVR = false, walkVR = false, gyroVR = false, beamsOn = false;
   let stereoCam = null;
   let xrHitTestSource = null, xrHitTestRequested = false;
@@ -1566,6 +1566,11 @@
     { name: 'Gold', bg: 0x0b0803, c1: 0xffb830, c2: 0xff6a00, hemi: 0.55, key: 1.25 },
     { name: 'Arctic', bg: 0x17202c, c1: 0xe6f4ff, c2: 0x70c5ff, hemi: 0.95, key: 1.45 }
   ];
+  Showroom.cycleSpinSpeed = function () {
+    spinSpeed = spinSpeed === 1 ? 2 : spinSpeed === 2 ? 0.5 : 1;
+    setAutoRotate(true);
+    return spinSpeed + 'x';
+  };
   Showroom.cycleTheme = function () {
     themeIdx = (themeIdx + 1) % THEMES.length;
     const th = THEMES[themeIdx];
@@ -1717,7 +1722,7 @@
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     if (autoRotate) {
-      turntable.rotation.y += dt * 0.28;
+      turntable.rotation.y += dt * 0.28 * spinSpeed;
     } else if (turnLock) {
       turntable.rotation.y += (tTurn - turntable.rotation.y) * 0.08;
     }

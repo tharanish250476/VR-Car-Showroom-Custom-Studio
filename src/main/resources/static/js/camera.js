@@ -116,6 +116,13 @@
       themeBtn.textContent = 'Studio: ' + label;
     });
 
+    const spinBtn = $('btnSpinSpeed');
+    if (spinBtn) {
+      spinBtn.addEventListener('click', function () {
+        spinBtn.textContent = 'Spin: ' + Showroom.cycleSpinSpeed();
+      });
+    }
+
     $('btnRev').addEventListener('click', function () {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();

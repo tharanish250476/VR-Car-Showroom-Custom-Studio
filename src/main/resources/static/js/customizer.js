@@ -451,7 +451,11 @@
       { id: 'electric-crimson', name: 'Electric Crimson', hex: '#d3102f', finish: 'gloss', price: 120000 },
       { id: 'neon-cobalt', name: 'Neon Cobalt', hex: '#1f4dff', finish: 'metallic', price: 120000 },
       { id: 'pearl-white', name: 'Pearl White', hex: '#f1f1ec', finish: 'pearl', price: 95000 },
-      { id: 'solar-gold', name: 'Solar Gold', hex: '#d9a42a', finish: 'metallic', price: 150000 }
+      { id: 'solar-gold', name: 'Solar Gold', hex: '#d9a42a', finish: 'metallic', price: 150000 },
+      { id: 'british-green', name: 'British Racing Green', hex: '#0d3b26', finish: 'metallic', price: 135000 },
+      { id: 'midnight-purple', name: 'Midnight Purple', hex: '#3b125e', finish: 'metallic', price: 145000 },
+      { id: 'frozen-turquoise', name: 'Frozen Turquoise', hex: '#0ea5a4', finish: 'matte', price: 160000 },
+      { id: 'nardo-grey', name: 'Nardo Grey', hex: '#7a808a', finish: 'gloss', price: 110000 }
     ],
     wheels: [
       { id: 'aero-blade', name: 'Aero Blade', description: 'Standard alloy with blade-style spokes', price: 0, rangeFactor: 1.0, downforcePoints: 2, accelDeltaSeconds: 0 },
