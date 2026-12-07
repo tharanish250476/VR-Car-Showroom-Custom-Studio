@@ -115,6 +115,44 @@
       const label = Showroom.cycleTheme();
       themeBtn.textContent = 'Studio: ' + label;
     });
+
+    $('btnRev').addEventListener('click', function () {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const isEv = Customizer.vehicle && Customizer.vehicle.batteryKwh > 20;
+        osc1.type = isEv ? 'sine' : 'sawtooth';
+        osc2.type = isEv ? 'triangle' : 'square';
+        const now = ctx.currentTime;
+        osc1.frequency.setValueAtTime(isEv ? 140 : 58, now);
+        osc1.frequency.exponentialRampToValueAtTime(isEv ? 520 : 185, now + 0.55);
+        osc1.frequency.exponentialRampToValueAtTime(isEv ? 160 : 65, now + 1.35);
+        osc2.frequency.setValueAtTime(isEv ? 280 : 116, now);
+        osc2.frequency.exponentialRampToValueAtTime(isEv ? 1040 : 370, now + 0.55);
+        osc2.frequency.exponentialRampToValueAtTime(isEv ? 320 : 130, now + 1.35);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+        osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + 1.45); osc2.stop(now + 1.45);
+        Customizer.toast(isEv ? 'EV Dual-Motor Whine' : 'V8 / Turbo Engine Rev');
+      } catch (_) { Customizer.toast('Audio blocked by browser', true); }
+    });
+
+    $('btnSnap').addEventListener('click', function () {
+      const canvas = document.querySelector('#stage canvas');
+      if (!canvas) return;
+      requestAnimationFrame(function () {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = (Customizer.vehicle ? Customizer.vehicle.id : 'vr-car') + '-showroom.png';
+        a.click();
+        Customizer.toast('Showroom snapshot saved!');
+      });
+    });
   }
 
   /* ---------- VR / Real Photos mode ---------- */

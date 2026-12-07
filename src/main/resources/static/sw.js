@@ -1,4 +1,4 @@
-const CACHE = 'smartcar-v3';
+const CACHE = 'smartcar-v4';
 const CORE = [
   './',
   'index.html',
