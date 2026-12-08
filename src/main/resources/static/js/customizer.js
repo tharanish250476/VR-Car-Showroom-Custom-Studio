@@ -213,11 +213,75 @@
     });
   }
 
+  function buildStaticPdf(cfg, q) {
+    const v = STATIC_CATALOG.vehicles.find(function (x) { return x.id === cfg.vehicleId; }) || STATIC_CATALOG.vehicles[0];
+    const p = STATIC_CATALOG.paints.find(function (x) { return x.id === cfg.paintId; }) || STATIC_CATALOG.paints[0];
+    const w = STATIC_CATALOG.wheels.find(function (x) { return x.id === cfg.wheelId; }) || STATIC_CATALOG.wheels[0];
+    const esc = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); };
+    const rs = function (s) { return String(s).replace(/\u20B9/g, 'Rs. '); };
+    const lines = [];
+    let y = 760;
+    const add = function (bold, size, x, txt) {
+      lines.push('BT ' + (bold ? '/F2 ' : '/F1 ') + size + ' Tf ' + x + ' ' + y + ' Td (' + esc(txt) + ') Tj ET');
+    };
+    add(true, 18, 42, v.name + ' - Specification Sheet'); y -= 20;
+    add(false, 10, 42, v.tagline + ' | ' + v.driveSide); y -= 28;
+    add(true, 12, 42, 'Configuration'); y -= 18;
+    [
+      ['Brand / Model', v.brand + ' - ' + v.name],
+      ['Body Paint', p.name + ' (' + p.finish + ')'],
+      ['Wheels', w.name],
+      ['Drive Mode', q.driveModeLabel],
+      ['Carbon Front Splitter', cfg.carbonSplitter ? 'Yes' : 'No'],
+      ['Active Rear Wing', cfg.activeRearWing ? 'Yes' : 'No'],
+      ['Underglow', cfg.underglow ? 'Yes' : 'No'],
+      ['Cabin Ambient Lighting', cfg.cabinAmbient ? 'Yes' : 'No'],
+      ['Lighting Colour', cfg.lighting]
+    ].forEach(function (r) { add(false, 10, 48, r[0] + ':'); add(false, 10, 260, r[1]); y -= 16; });
+    y -= 10;
+    add(true, 12, 42, 'Performance (Illustrative Simulated Values)'); y -= 18;
+    [
+      ['0 to 100 km/h', q.acceleration0to100.toFixed(1) + ' s'],
+      ['Estimated Range', q.rangeKm + ' km'],
+      ['Downforce Rating', q.downforceRating + ' / 100'],
+      ['Top Speed', v.topSpeedKmh + ' km/h'],
+      ['Drivetrain', v.driveTrain]
+    ].forEach(function (r) { add(false, 10, 48, r[0] + ':'); add(false, 10, 260, r[1]); y -= 16; });
+    y -= 12;
+    add(true, 13, 42, 'Total Ex-Showroom Price: ' + rs(q.formattedPrice)); y -= 22;
+    add(false, 8, 42, q.disclaimer);
+
+    const stream = lines.join('\n');
+    const objs = [
+      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj\n',
+      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n',
+      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n',
+      '6 0 obj << /Length ' + stream.length + ' >> stream\n' + stream + '\nendstream endobj\n'
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objs.forEach(function (o) { offsets.push(pdf.length); pdf += o; });
+    const xrefPos = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    for (let i = 1; i <= objs.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += 'trailer << /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+    return new Blob([pdf], { type: 'application/pdf' });
+  }
+
   async function exportPdf() {
     try {
-      const res = await fetch('/api/session/' + sid + '/export.pdf');
-      if (!res.ok) throw new Error('PDF export failed (' + res.status + ')');
-      const blob = await res.blob();
+      let blob;
+      if (staticMode) {
+        blob = buildStaticPdf(staticCfg, staticQuote(staticCfg));
+      } else {
+        const res = await fetch('/api/session/' + sid + '/export.pdf');
+        if (!res.ok) throw new Error('PDF export failed (' + res.status + ')');
+        blob = await res.blob();
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
